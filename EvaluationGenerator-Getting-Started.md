@@ -219,9 +219,9 @@ I will again give the example implementation used for SatNet:
                                     32,
                                     4)
 ```
-Most of the functionality of this method is hidden behind [AstroNetEvaluateBatch](https://github.com/JustinFletcher/hpc-tensorflow/blob/f33ff6e1996cc412abf6b827488ad4048a11742a/satnet_study/models/research/object_detection/astro_net_evaluate_batch.py) class which I suggest looking at for more details on what this method should do.
+Most of the functionality of this method is hidden behind the [AstroNetEvaluateBatch](https://github.com/JustinFletcher/hpc-tensorflow/blob/f33ff6e1996cc412abf6b827488ad4048a11742a/satnet_study/models/research/object_detection/astro_net_evaluate_batch.py#L43) class which I suggest looking at for more details on what this method should do.
 
-The basic gist of this method is to run the tfrecords files you created from your annotations through your model infer function and then take the output of the infer function and store it into a pickle file with the specified format. 
+The basic gist of this method is to run the tfrecords files you created from your annotations through your models infer function and then take the output of the infer function and store it into a pickle file with the standardized format. 
 
 The format that must be followed when storing evaluation data is the following:
 
@@ -239,5 +239,38 @@ Once you have implemented all the required methods for your EvaluationGenerator,
 
 In our main we will instantiate the SatNetEvaluationGenerator class with the annotations we want to use:
 ```python
-
+generator = SatnetEvaluationGenerator(_annotations)
 ```
+**Note:** For help putting your annotations into the correct format, review the [Formatting Annotations]() page
+
+## Generating tfrecords
+Now that we have our EvaluationGenerator created, we can generate tfrecords from our annotation data by running the `generate_tfrecords` method:
+```python
+generator.generate_tfrecords(args.tfrecords_out_directory,
+                             args.num_records_gen)
+```
+This method takes two parameters:
+* **output_dir** - The directory to create tfrecords files in.
+* **num_records** - The number of records to split annotations into. You have the option to split up your annotations to make it easier to manage, this is defaulted to 1 which will put all your annotations into one tfrecords file.
+
+Running this method will create tfrecords files in the given output_dir with the annotations provided.
+
+## Generating Evaluation Data
+Once you have all the tfrecords that you have generated in one folder, you can now run the tfrecords through your model to generate your evaluation data.
+
+To do this we will use the `evaluate_model_on_dataset` method:
+```python
+generator.evaluate_model_on_dataset(args.tfrecords_directory,
+                                    args.evaluations_out_directory,
+                                    args.num_records_eval)
+```
+This method takes three parameters:
+* **tfrecords_directory** - The directory containing the tfrecords file(s)
+* **output_directory** - The Directory to output evaluation data
+* **number_records** - The number of records to evaluate, None=All (default)
+
+This method will run each tfrecords file in the given directory through your `_infer_and_pickle` method which will generate the evaluations pickle file with the required data. 
+
+**Note:* Since this is the part of the process that takes the most time and processing power, you can split your data into multiple tfrecords and then split these tfrecords among multiple machines to run in parallel to speed up the process.
+
+That's it! Now that you have the evaluation pickle files, you are ready to use them in the DataAnalyzer!
