@@ -271,6 +271,8 @@ This method takes three parameters:
 
 This method will run each tfrecords file in the given directory through your `_infer_and_pickle` method which will generate the evaluations pickle file with the required data. 
 
-**Note:* Since this is the part of the process that takes the most time and processing power, you can split your data into multiple tfrecords and then split these tfrecords among multiple machines to run in parallel to speed up the process.
+**Note:** Since this is the part of the process that takes the most time and processing power, you can split your data into multiple tfrecords and then split these tfrecords among multiple machines to run in parallel to speed up the process.
+
+***
 
 That's it! Now that you have the evaluation pickle files, you are ready to use them in the DataAnalyzer!
