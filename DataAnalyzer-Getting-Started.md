@@ -1,13 +1,10 @@
-# DataAnalyzer
-Module to help analyze machine learning datasets
-
-## Motivations
+# Motivations
 The DataAnalyzer was created to make it easier to generate meaningful graphs based on key features in object detection datasets.
 
-## Usage
+# Usage
 You can use a simple work flow when using the DataAnalyzer:
 
-### Format annotations
+## Format annotations
 Since every object detection model is structured differently, a standardized annotation format was needed.
 
 We decided that each annotation should be in the form of a dictionary.
@@ -19,7 +16,7 @@ Only three main keys need to be used when converting your annotations to the sta
 * **"object_boxes"** - A list containing the object box for each ground truth object.
 
 [box,box] boxes can be in the form [ymin, xmin, ymax, xmax] or [x, y, width, height].
-#### Example
+### Example
 Using SatNet as an example, we store our annotations in text files where each text file contains a line for each ground truth object in the image.
 It is in a structure like the following:
 ```
@@ -59,13 +56,13 @@ Which we then put into our three required dictionary keys:
 Note: Since we can have the same filenames in each of our site directories, we need to make the image_name is unique by combining the directory they are in with the filename.
 We throw each of these dicts into a list to form our annotations list.
 
-### Instantiate DataAnalyzer object
+## Instantiate DataAnalyzer object
 Now that we have the annotations in the correct format, we can make a new DataAnalyzer object by sending in our formatted annotations:
 ```python
 analyzer = DataAnalyzer(_annotations)
 ```
 
-### Ingest Evaluation Data
+## Ingest Evaluation Data
 Each of our annotations needs corresponding evaluation data to calculate accuracy statistics.
 
 We get this data by running our annotations through our model and storing the output into a pickle file.
@@ -85,7 +82,7 @@ to remove detection boxes which have a low score we call:
 analyzer.remove_low_conf_evaluations()
 ```
 
-### Generate new features
+## Generate new features
 Now that we have all the information we need in the DataAnalyzer, we can start creating new features which we can use in various forms of data analysis.
 
 In this case, we want to create a new pairwise feature which will give us the distance between pairs of satellites in our images.
@@ -133,7 +130,7 @@ analyzer.new_pairwise_feature(new_feature_name="distance",
 ```
 We now have a new set of annotations which was stored in `analyzer.pairwise_annotations["distance"]`.
 
-### Calculate Stats
+## Calculate Stats
 Now that we have the feature that we want to evaluate, we can calculate the stats on that feature.
 
 Since we made a pairwise feature we will use `calculate_pairwise_stats`:
@@ -151,7 +148,7 @@ Each annotation dict will have new keys for each:
  "pairwise_fn"}
 ```
 
-### Create the graph
+## Create the graph
 Time to get this data onto a graph to visualize!
 
 Creating the graph axes:
@@ -181,7 +178,7 @@ _, _bins, _ = ax1.hist(x=_sat_distances_np,
 		       bins=100)
 ```
 
-### Split the Annotations
+## Split the Annotations
 We now have split our distances into bins for our histogram, but our annotations still need to be split into these bins to generate per-bin accuracy measures.
 
 We can do this by using the `analyzer.split_annotations` function and giving it the bins we made for our histogram:
@@ -195,7 +192,7 @@ analyzer.split_annotations(feature="distance",
 This gives us yet another set of annotations which are split into the given bins.
 They are stored in `analyzer.pairwise_annotations_binned["distance"]`.
 
-### Calculate Accuracies
+## Calculate Accuracies
 With the split annotations, we can do bin recall and precision measurements:
 ```python
 # Calculate the recalls of binned distance data, smooth to 3 bins.
@@ -225,11 +222,3 @@ plt.show()
 Finally we get to see our hard work pay off with a beautiful (and extremely useful) graph:
 
 ![alt text](https://github.com/MrSulliVan/Data-Analysis/blob/master/output.png "Output Graph")
-
-## Authors
-
-* **Sean Sullivan** - https://github.com/MrSulliVan/
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
