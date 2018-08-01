@@ -241,7 +241,7 @@ In our main we will instantiate the SatNetEvaluationGenerator class with the ann
 ```python
 generator = SatnetEvaluationGenerator(_annotations)
 ```
-**Note:** For help putting your annotations into the correct format, review the [Formatting Annotations]() page
+**Note:** For help putting your annotations into the correct format, review the [Formatting Annotations](https://github.com/MrSulliVan/Data-Analysis/wiki/Formatting-Annotations) page.
 
 ## Generating tfrecords
 Now that we have our EvaluationGenerator created, we can generate tfrecords from our annotation data by running the `generate_tfrecords` method:
