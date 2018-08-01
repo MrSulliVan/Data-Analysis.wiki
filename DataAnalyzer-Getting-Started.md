@@ -1,60 +1,10 @@
-# Motivations
-The DataAnalyzer was created to make it easier to generate meaningful graphs based on key features in object detection datasets.
+The DataAnalyzer is a class which helps to generate meaningful graphs based on key features in object detection datasets.
 
 # Usage
 You can use a simple work flow when using the DataAnalyzer:
 
 ## Format annotations
-Since every object detection model is structured differently, a standardized annotation format was needed.
-
-We decided that each annotation should be in the form of a dictionary.
-Only three main keys need to be used when converting your annotations to the standardized form:
-* **"image_name"** - A list of **unique** image names(or just unique names) for each annotation.
-* **"object_classes"** - A list containing the object class for each ground truth object.
-
-[class,class] classes can be integers or strings
-* **"object_boxes"** - A list containing the object box for each ground truth object.
-
-[box,box] boxes can be in the form [ymin, xmin, ymax, xmax] or [x, y, width, height].
-### Example
-Using SatNet as an example, we store our annotations in text files where each text file contains a line for each ground truth object in the image.
-It is in a structure like the following:
-```
-Source
-├───site1
-│   ├───Annotations
-│   │       sat_1234.0001.txt
-│   │       sat_1234.0002.txt
-│   │       sat_1234.0003.txt
-│   └───ImageFiles
-│           sat_1234.0001.jpg
-│           sat_1234.0002.jpg
-│           sat_1234.0003.jpg
-├───site2
-    ├───Annotations
-    │       sat_1234.0001.txt
-    │       sat_1234.0002.txt
-    │       sat_1234.0003.txt
-    └───ImageFiles
-            sat_1234.0001.jpg
-            sat_1234.0002.jpg
-            sat_1234.0003.jpg
-```
-So to convert this to the required format, we must first extract all the relevant information from the text file and end up with:
-```
-directory = "site1"
-filename = "sat_1234.0001.txt"
-gt1 = x1, y1, w1, h1, class1
-gt2 = x2, y2, w2, h2, class2
-```
-Which we then put into our three required dictionary keys:
-```
-{"image_name": directory + "_" + filename,
- "object_classes": [class1, class2]
- "object_boxes": [[x1, y1, w1, h1],[x2, y2, w2, h2]]}
-```
-Note: Since we can have the same filenames in each of our site directories, we need to make the image_name is unique by combining the directory they are in with the filename.
-We throw each of these dicts into a list to form our annotations list.
+For instructions on how to format annotations, review the [Formatting Annotations](https://github.com/MrSulliVan/Data-Analysis/wiki/Formatting-Annotations) page.
 
 ## Instantiate DataAnalyzer object
 Now that we have the annotations in the correct format, we can make a new DataAnalyzer object by sending in our formatted annotations:
